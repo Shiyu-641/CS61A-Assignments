@@ -13,7 +13,16 @@ def shuffle(s):
     """
     assert len(s) % 2 == 0, 'len(seq) must be even'
     "*** YOUR CODE HERE ***"
-
+    len_s = len(s)
+    s0 = s[ : len_s // 2]
+    s1 = s[len_s // 2 : ]
+    s_new = []
+    for i in range(len_s):
+        if i % 2 == 0:
+            s_new.append(s0[i // 2])
+        else:
+            s_new.append(s1[(i - 1) // 2])
+    return s_new
 
 def deep_map(f, s):
     """Replace all non-list elements x with f(x) in the nested list s.
@@ -38,7 +47,11 @@ def deep_map(f, s):
     True
     """
     "*** YOUR CODE HERE ***"
-
+    for i in range(len(s)):
+        if type(s[i]) == list:
+            deep_map(f, s[i])
+        else:
+            s[i] = f(s[i])
 
 HW_SOURCE_FILE=__file__
 
@@ -47,11 +60,13 @@ def planet(mass):
     """Construct a planet of some mass."""
     assert mass > 0
     "*** YOUR CODE HERE ***"
+    return ['planet', mass]
 
 def mass(p):
     """Select the mass of a planet."""
     assert is_planet(p), 'must call mass on a planet'
     "*** YOUR CODE HERE ***"
+    return p[1]
 
 def is_planet(p):
     """Whether p is a planet."""
@@ -104,7 +119,25 @@ def balanced(m):
     True
     """
     "*** YOUR CODE HERE ***"
+    if is_arm(m) == True:
+        m = end(m)  
 
+    if is_planet(m) == True:
+        return True
+
+    if is_mobile(m) == True:
+        left_arm = left(m)
+        right_arm = right(m)
+
+        left_balanced = balanced(left_arm)
+        right_balanced =balanced(right_arm)        
+
+        if total_mass(end(left_arm)) * length(left_arm) == total_mass(end(right_arm)) * length(right_arm):
+            torque_balanced = True
+        else:
+            torque_balanced = False
+
+        return left_balanced and right_balanced and torque_balanced
 
 def berry_finder(t):
     """Returns True if t contains a node with the value 'berry' and 
@@ -124,7 +157,16 @@ def berry_finder(t):
     True
     """
     "*** YOUR CODE HERE ***"
+    for i in range(len(t)):
+        if is_tree(t[i]):
+            tree_berry = berry_finder(t[i])
+            if tree_berry == True:
+                return True
+        else:
+            if t[i] == 'berry':
+                return True
 
+    return False
 
 HW_SOURCE_FILE=__file__
 
@@ -139,7 +181,30 @@ def max_path_sum(t):
     17
     """
     "*** YOUR CODE HERE ***"
+    # max_sum, path_sum = 0, 0
+    # for i in range(len(t)):
+    #     if is_tree(t[i]):
+    #         path_sum = label(t) + max_path_sum(t[i])
+    #     else:
+    #         max_sum = t[i]
+    #     if path_sum > max_sum:
+    #         max_sum = path_sum
+    
+    # return max_sum
 
+    # Non-list comprehension solution
+    if is_leaf(t):
+        return label(t)
+    highest_sum = 0
+    for b in branches(t):
+        highest_sum = max(highest_sum, max_path_sum(b))
+    return highest_sum + label(t)
+
+    # List comprehension
+    if is_leaf(t):
+        return label(t)
+    else:
+        return label(t) + max([max_path_sum(b) for b in branches(t)])
 
 def mobile(left, right):
     """Construct a mobile from a left arm and a right arm."""
